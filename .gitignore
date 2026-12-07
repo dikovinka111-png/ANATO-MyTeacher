@@ -1,0 +1,10 @@
+# Системный мусор Windows
+Thumbs.db
+desktop.ini
+
+# Системный мусор macOS (если будете работать на маке)
+.DS_Store
+
+# Файлы редакторов
+.vscode/
+.idea/

@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меню игры - Анатомия</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700;900&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto Slab', serif;
+            height: 100vh; width: 100vw; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            
+            background-image: url('иишная меню.jpg'); 
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .menu-btn {
+            width: 65%; min-height: 55px; margin-bottom: 15px;
+            background: rgba(230, 220, 200, 0.85); border: 2px solid #5a4b3a; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 22px; font-weight: 700; color: #3a2e22; text-transform: uppercase;
+            cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.3);
+            transition: all 0.3s ease; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            position: relative; z-index: 1; font-family: inherit;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.02); background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), inset 0 0 15px rgba(255, 255, 255, 1);
+            border-color: #ffffff; color: #000000;
+        }
+        .menu-btn:active { transform: scale(0.98); }
+        .menu-btn.play { font-size: 26px; min-height: 65px; width: 70%; border-width: 3px; margin-bottom: 20px; }
+
+        .menu-container {
+            position: relative; width: 100%; height: 100%; max-width: 600px;
+            display: flex; flex-direction: column; align-items: center;
+            padding-top: 20vh; 
+            background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3));
+        }
+
+        .main-logo {
+            position: absolute;
+            top: 30px;
+            font-size: 32px;
+            font-weight: 900;
+            color: #f4e4bc;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+        .main-logo span {
+            color: #d4af37;
+        }
+
+        .profile-icon {
+            position: absolute; bottom: 20px; right: 20px; width: 70px; height: 70px;
+            background: radial-gradient(circle, #f4e4bc 0%, #c9a96e 100%);
+            border-radius: 50%; border: 3px solid #4a3c2c; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .profile-icon:hover { transform: scale(1.1); }
+        .profile-icon::before { content: ''; position: absolute; top: 15px; left: 22px; width: 20px; height: 20px; background-color: #3a2e22; border-radius: 50%; }
+        .profile-icon::after { content: ''; position: absolute; bottom: 12px; left: 12px; width: 40px; height: 25px; background-color: #3a2e22; border-radius: 20px 20px 0 0; }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); z-index: 1000;
+            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            position: relative; width: 90%; max-width: 800px; height: 90%;
+            background: #f4e4bc; border: 4px solid #5a4b3a; border-radius: 10px;
+            padding: 30px 20px; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .close-btn {
+            position: absolute; top: 5px; right: 15px; font-size: 35px; font-weight: bold;
+            color: #5a4b3a; cursor: pointer; background: none; border: none; z-index: 10;
+            font-family: inherit;
+        }
+        .close-btn:hover { color: #d32f2f; }
+
+        .modal-title {
+            color: #3a2e22; font-size: 26px; margin-bottom: 25px; text-align: center;
+            text-transform: uppercase; border-bottom: 3px solid #5a4b3a; padding-bottom: 10px; width: 80%;
+        }
+
+        .modal-btn {
+            width: 70%; min-height: 50px; margin-bottom: 15px;
+            background: #e6dcc8; border: 2px solid #5a4b3a; border-radius: 8px;
+            font-size: 18px; font-weight: bold; color: #3a2e22; cursor: pointer;
+            transition: all 0.2s; font-family: inherit; text-transform: uppercase;
+        }
+        .modal-btn:hover { background: #fff; border-color: #2b1d14; transform: scale(1.02); }
+
+        .level-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px;
+            width: 100%; max-width: 600px; margin-top: 10px;
+        }
+        .level-btn {
+            aspect-ratio: 1; background: #e6dcc8; border: 3px solid #5a4b3a; border-radius: 8px;
+            font-size: 22px; font-weight: bold; color: #3a2e22; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.2s; font-family: inherit;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        .level-btn:hover { background: #fff; transform: scale(1.1); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .level-btn.locked { background: #8c7d6a; color: #5a4b3a; cursor: not-allowed; border-color: #3a2e22; }
+
+        .back-btn {
+            margin-top: 20px; background: #5a4b3a; color: #f4e4bc; border: none;
+            padding: 10px 30px; font-size: 16px; font-weight: bold; border-radius: 5px;
+            cursor: pointer; font-family: inherit; transition: background 0.2s;
+        }
+        .back-btn:hover { background: #2b1d14; }
+
+        .atlas-modal-content {
+            max-width: 98%; width: 98%; padding: 10px;
+        }
+        .image-map-container { position: relative; display: block; margin-top: 20px; width: 100%; }
+        .image-map-container img { width: 100%; height: auto; display: block; border-radius: 5px; object-fit: contain; }
+
+        /* --- НОВАЯ ЛОГИКА ПОДСВЕТКИ (БЕЗ MAP) --- */
+        .clickable-area {
+            position: absolute;
+            background-color: rgba(0, 191, 255, 0); /* Прозрачный фон по умолчанию */
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 5;
+            border-radius: 4px;
+        }
+
+        .clickable-area:hover {
+            background-color: rgba(0, 191, 255, 0.4); /* Голубая подсветка при наведении */
+            border-color: rgba(0, 191, 255, 0.9);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.7);
+        }
+
+        /* Координаты заданы в процентах, чтобы они адаптировались под размер картинки */
+        .area-atlas { top: 6%; left: 11%; width: 12%; height: 8%; }
+        .area-epistropheus { top: 19%; left: 7%; width: 15%; height: 9%; }
+        .area-typical { top: 32%; left: 2%; width: 16%; height: 12%; }
+        .area-thoracic { top: 48%; left: 2%; width: 16%; height: 10%; }
+        .area-transition { top: 66%; left: 3%; width: 16%; height: 14%; }
+        
+        .area-sacral { top: 27%; left: 79%; width: 19%; height: 10%; }
+        .area-lumbar { top: 42%; left: 78%; width: 19%; height: 11%; }
+        .area-caudal { top: 56%; left: 79%; width: 19%; height: 10%; }
+
+        .info-modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(244, 228, 188, 0.98); border: 4px solid #5a4b3a;
+            padding: 25px; border-radius: 12px; z-index: 2000; max-width: 650px; width: 90%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.8); text-align: center;
+        }
+        .info-modal.active { display: block; }
+        .info-modal h3 { color: #3a2e22; margin-bottom: 15px; font-size: 24px; text-transform: uppercase; border-bottom: 2px solid #5a4b3a; padding-bottom: 10px; }
+        .info-modal p { color: #2b1d14; font-size: 16px; line-height: 1.5; margin-bottom: 15px; text-align: left; }
+        .info-image { max-width: 100%; height: auto; border-radius: 5px; border: 2px solid #5a4b3a; margin-bottom: 15px; display: none; }
+        .flip-btn { display: none; background: #2c3e50; color: #ecf0f1; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; margin-bottom: 15px; font-family: inherit; transition: background 0.3s; }
+        .flip-btn:hover { background: #1a252f; }
+        .close-info-btn { background: #5a4b3a; color: #f4e4bc; border: none; padding: 10px 25px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; font-family: inherit; }
+        .close-info-btn:hover { background: #3a2e22; }
+
+        .start-level-modal, .search-modal, .game-start-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); z-index: 1500;
+            display: none; justify-content: center; align-items: center;
+        }
+        .start-level-modal.active, .search-modal.active, .game-start-modal.active { display: flex; }
+
+        .start-level-content {
+            width: 350px; background-image: url('иишная меню.jpg'); background-size: 100% 100%;
+            border: 4px solid #3a2e22; border-radius: 10px;
+            padding: 40px 20px; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative;
+        }
+        .start-level-title { font-size: 20px; color: #2b1d14; text-align: center; margin-bottom: 40px; text-shadow: 1px 1px 2px rgba(255,255,255,0.5); font-weight: 900; line-height: 1.4; }
+        .start-btn { width: 90%; padding: 15px; margin-bottom: 15px; background: #5c4a35; color: #f4e4bc; border: 3px solid #2b1d14; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; font-family: inherit; text-transform: uppercase; transition: transform 0.2s; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        .start-btn:hover { transform: scale(1.05); background: #3a2e22; }
+
+        .search-content { width: 350px; background-color: #f4e4bc; border: 4px solid #5a4b3a; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .search-image { width: 100%; max-width: 300px; border: 2px solid #5a4b3a; border-radius: 8px; margin-bottom: 20px; }
+        .friend-list { width: 100%; margin-top: 10px; }
+        .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #c9bca5; font-size: 16px; color: #2b1d14; cursor: pointer; transition: background-color 0.2s; }
+        .friend-item:hover { background-color: rgba(255, 255, 255, 0.6); border-radius: 5px; }
+        .friend-status { font-size: 14px; color: #7b6d5a; font-style: italic; }
+        .friend-status.online { color: #2e7d32; font-weight: bold; }
+
+        .game-start-content { width: 350px; background-image: url('иишная меню.jpg'); background-size: 100% 100%; border: 4px solid #3a2e22; border-radius: 10px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative; text-align: center; }
+        .game-start-title { font-size: 22px; color: #2b1d14; margin-bottom: 10px; font-weight: 900; text-shadow: 1px 1px 2px rgba(255,255,255,0.5); }
+        .game-start-subtitle { font-size: 18px; color: #5a4b3a; margin-bottom: 40px; font-weight: bold; }
+
+        .settings-modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background-color: rgba(0, 0, 0, 0.8); 
+            z-index: 4000; 
+            display: none; justify-content: center; align-items: center; 
+        }
+        .settings-modal.active { display: flex; }
+        .settings-content { width: 500px; background: #e6d5b8; border: 6px solid #4a3320; border-radius: 15px; padding: 25px 30px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.8); position: relative; }
+        .settings-header { text-align: center; font-size: 28px; color: #4a3320; font-weight: 900; text-transform: uppercase; margin-bottom: 25px; background: linear-gradient(to bottom, #8b5a2b, #5c3a21); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 1px 1px 2px rgba(255,255,255,0.4); border-bottom: 3px solid #8b5a2b; padding-bottom: 10px; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 10px; background: rgba(255, 255, 255, 0.2); border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); }
+        .setting-label { font-size: 20px; font-weight: bold; color: #3a2e22; width: 45%; }
+        input[type=range] { -webkit-appearance: none; width: 150px; background: transparent; }
+        input[type=range]::-webkit-slider-runnable-track { height: 12px; background: #2e7d32; border: 2px solid #4a3320; border-radius: 6px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; background: #5a4b3a; border: 2px solid #d4c4a8; margin-top: -8px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .toggle-btn { width: 100px; padding: 10px; background: #2e7d32; color: white; border: 3px solid #4a3320; border-radius: 25px; font-weight: bold; cursor: pointer; transition: all 0.3s; font-family: inherit; font-size: 16px; text-transform: uppercase; box-shadow: inset 0 0 10px rgba(0,0,0,0.3); }
+        .toggle-btn.off { background: #a52a2a; }
+        .lang-select { width: 60%; padding: 10px; background: #2e7d32; color: white; border: 3px solid #4a3320; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: inherit; font-size: 16px; appearance: none; -webkit-appearance: none; text-align: center; box-shadow: inset 0 0 10px rgba(0,0,0,0.3); }
+        .lang-select option { background: #e6d5b8; color: #2b1d14; font-weight: normal; }
+        .settings-close-btn { display: block; margin: 20px auto 0; padding: 10px 30px; background: #5a4b3a; color: #f4e4bc; border: 2px solid #2b1d14; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .settings-close-btn:hover { background: #3a2e22; }
+
+        .collection-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .collection-modal.active { display: flex; }
+        .collection-content { width: 90%; max-width: 1000px; height: 85%; background: #d2bfa3; border: 4px solid #a8957a; border-radius: 8px; display: flex; flex-direction: column; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden; }
+        .tabs-container { display: flex; width: 100%; border-bottom: 2px solid #a8957a; }
+        .tab-btn { flex: 1; padding: 15px; font-size: 22px; font-weight: bold; color: #2b1d14; background: #d2bfa3; border: none; border-right: 2px solid #a8957a; cursor: pointer; transition: background 0.3s; text-align: center; font-family: inherit; }
+        .tab-btn:last-child { border-right: none; }
+        .tab-btn:hover { background: #c4af90; }
+        .tab-btn.active { background: #e6d5b8; position: relative; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 2px; background: #e6d5b8; }
+        
+        .cards-grid { padding: 30px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; overflow-y: auto; flex-grow: 1; justify-items: center; }
+        
+        .card-slot { 
+            width: 100%; aspect-ratio: 2 / 3; 
+            background: #f0ece5; border-radius: 4px; 
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1); 
+            transition: transform 0.2s;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .card-slot:hover { transform: scale(1.05); }
+        
+        .card-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-slot.empty {
+            background: #f0ece5;
+            display: flex; justify-content: center; align-items: center;
+            color: #ccc; font-size: 30px;
+            cursor: default;
+        }
+        .card-slot.empty:hover { transform: none; }
+
+        .tab-content { display: none; width: 100%; height: 100%; overflow-y: auto; }
+        .tab-content.active { display: block; }
+
+        .image-viewer {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 5000;
+            justify-content: center; align-items: center;
+        }
+        .image-viewer.active { display: flex; }
+        .image-viewer img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border: 4px solid #fff;
+            border-radius: 8px;
+        }
+        .image-viewer .close-viewer {
+            position: absolute; top: 20px; right: 30px;
+            font-size: 40px; color: #fff; cursor: pointer;
+        }
+
+        .achievements-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.9); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .achievements-modal.active { display: flex; }
+        .achievements-content { width: 90%; max-width: 900px; height: 90%; background: linear-gradient(to bottom, #3e4a52, #2b3238); border: 2px solid #5a6a75; border-radius: 5px; display: flex; flex-direction: column; position: relative; color: #d1d5d8; overflow-y: auto; }
+        .ach-header { padding: 15px 20px; font-size: 20px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #4a5a65; }
+        .ach-progress-box { background: rgba(0,0,0,0.3); margin: 15px 20px; padding: 10px; border-radius: 4px; }
+        .ach-progress-text { font-size: 14px; margin-bottom: 8px; color: #b0b8c0; }
+        .ach-progress-bar-bg { width: 100%; height: 12px; background: #1e2226; border-radius: 6px; overflow: hidden; }
+        .ach-progress-bar-fill { height: 100%; width: 0%; background: #2b82ff; border-radius: 6px; }
+        .ach-current { display: flex; gap: 20px; padding: 20px; align-items: center; }
+        .ach-icon-large { width: 80px; height: 80px; border: 2px solid #5a6a75; border-radius: 5px; background: #1e2226; display: flex; justify-content: center; align-items: center; font-size: 30px; }
+        .ach-info h3 { font-size: 18px; color: #fff; margin-bottom: 5px; }
+        .ach-info p { font-size: 14px; color: #a0aab2; }
+        .ach-row { display: flex; gap: 10px; padding: 10px 20px; align-items: flex-end; }
+        .ach-icon-small { width: 50px; height: 50px; border: 2px solid #5a6a75; border-radius: 5px; background: #1e2226; display: flex; justify-content: center; align-items: center; font-size: 20px; position: relative; }
+        .ach-icon-small.locked { filter: grayscale(100%) brightness(0.5); }
+        .ach-icon-small span { font-weight: bold; color: #fff; font-size: 16px; }
+        .ach-more-btn { background: #33404a; color: #fff; border: 1px solid #5a6a75; padding: 5px 10px; border-radius: 4px; font-weight: bold; margin-left: 10px; font-family: inherit; cursor: default; }
+        .ach-divider { height: 1px; background: #4a5a65; margin: 10px 20px; }
+        .ach-subheader { padding: 10px 20px; font-size: 16px; color: #88949e; font-weight: bold; }
+        .ach-footer { margin-top: auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #4a5a65; }
+        .ach-footer-btn { background: #1e2226; color: #d1d5d8; border: 1px solid #5a6a75; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        .ach-footer-text { font-size: 16px; color: #88949e; }
+
+        .auth-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 2500; display: none; justify-content: center; align-items: center; }
+        .auth-modal.active { display: flex; }
+        .auth-content { width: 400px; background: #fff; border-radius: 8px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative; font-family: Arial, sans-serif; color: #333; }
+        .auth-close { position: absolute; top: 15px; right: 15px; font-size: 24px; color: #999; cursor: pointer; background: none; border: none; }
+        .auth-close:hover { color: #000; }
+        .auth-logo { text-align: center; margin-bottom: 25px; font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #000; }
+        .auth-logo span { color: #d4af37; }
+        .auth-input { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; font-family: inherit; outline: none; transition: border-color 0.3s; }
+        .auth-input:focus { border-color: #d4af37; }
+        .auth-links { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 20px; }
+        .auth-links a { color: #d4af37; text-decoration: none; cursor: pointer; }
+        .auth-links a:hover { text-decoration: underline; }
+        .auth-submit { width: 100%; padding: 15px; background: #333; color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; transition: background 0.3s; }
+        .auth-submit:hover { background: #555; }
+        .auth-divider { display: flex; align-items: center; text-align: center; color: #999; font-size: 12px; margin-bottom: 20px; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-bottom: 1px solid #eee; }
+        .auth-divider span { padding: 0 10px; }
+        .auth-socials { display: flex; justify-content: space-between; }
+        .social-btn { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 10px 15px; font-size: 14px; font-weight: bold; color: #555; cursor: pointer; transition: all 0.2s; width: 32%; }
+        .social-btn:hover { background: #f5f5f5; border-color: #ccc; }
+        .icon-yandex { color: #FC3F1D; font-weight: 900; font-size: 20px; }
+        .icon-vk { color: #4C75A3; font-weight: 900; font-size: 20px; }
+        .icon-tg { color: #0088cc; font-weight: 900; font-size: 20px; }
+
+        .game-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #d6cbbf; z-index: 3000;
+            display: none; flex-direction: column;
+            align-items: center; justify-content: space-between;
+            padding: 20px; font-family: 'Roboto Slab', serif;
+        }
+        .game-screen.active { display: flex; }
+
+        .game-top-bar { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
+        .game-icon-btn { font-size: 30px; cursor: pointer; color: #8b0000; transition: transform 0.2s; }
+        .game-icon-btn:hover { transform: scale(1.1); }
+        
+        .timer-container { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+        .timer-display { font-size: 36px; font-weight: bold; color: #8b0000; transition: color 0.3s; }
+        .timer-display.urgent { color: #ff0000; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        .timer-hint { font-size: 16px; color: #8b0000; font-weight: bold; text-align: center; margin-top: 5px; height: 20px; }
+
+        .round-display { font-size: 28px; font-weight: bold; color: #8b0000; position: absolute; bottom: 20px; right: 20px; }
+
+        .player-avatar-container { display: flex; flex-direction: column; align-items: center; position: relative; }
+        .opponent-avatar { position: absolute; top: 70px; right: 50px; }
+        .player-avatar { position: absolute; bottom: 70px; left: 50px; }
+        
+        .avatar-circle {
+            width: 80px; height: 80px; background: #f4e4bc; border: 4px solid #8b0000; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; position: relative;
+        }
+        .avatar-circle::before { content: ''; width: 30px; height: 30px; background: #8b5a2b; border-radius: 50%; position: absolute; top: 10px; }
+        .avatar-circle::after { content: ''; width: 50px; height: 30px; background: #8b5a2b; border-radius: 25px 25px 0 0; position: absolute; bottom: 5px; }
+        
+        .avatar-name {
+            background: #8b0000; color: #fff; padding: 5px 15px; border-radius: 4px;
+            font-size: 14px; font-weight: bold; margin-top: -10px; z-index: 2;
+        }
+        
+        .score-badge {
+            position: absolute; top: -10px; right: -10px; background: #fff; color: #8b0000;
+            width: 30px; height: 30px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-weight: bold; border: 2px solid #8b0000; font-size: 16px;
+        }
+
+        .opponent-cards-container {
+            display: flex; gap: 10px; margin-top: 20px;
+        }
+        .opp-card {
+            width: 60px; height: 90px; background: #8b0000; border: 2px solid #4a0000; border-radius: 4px;
+            display: flex; justify-content: center; align-items: center; font-size: 24px; color: #fff;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,0.1) 5px, rgba(255,255,255,0.1) 10px);
+        }
+        .opp-card.flipped {
+            background: #fdf5e6; color: #000; font-size: 12px; font-weight: bold; text-align: center;
+            background-image: none; border-color: #8b0000; padding: 5px;
+        }
+
+        .question-box {
+            width: 80%; max-width: 900px; height: 150px;
+            background: #fdf5e6; border: 4px solid #8b0000; border-radius: 5px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 32px; font-weight: bold; text-align: center; padding: 20px;
+            margin-top: 10px;
+        }
+
+        .answers-container {
+            display: flex; gap: 20px; justify-content: center; width: 100%; max-width: 1000px;
+            margin-bottom: 20px; margin-top: 20px;
+        }
+
+        .answer-card {
+            width: 140px; height: 200px;
+            background: #fdf5e6; border: 4px solid #8b0000; border-radius: 5px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 20px; font-weight: bold; cursor: not-allowed;
+            transition: all 0.3s ease; text-align: center; padding: 10px;
+            position: relative;
+        }
+        
+        .answer-card.locked {
+            opacity: 0.6; 
+            cursor: not-allowed;
+            filter: grayscale(30%);
+        }
+
+        .answer-card.active {
+            cursor: pointer;
+            background: #fff; color: #000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            opacity: 1;
+            filter: none;
+        }
+        .answer-card.active:hover { transform: translateY(-10px); }
+
+        .answer-card.selected {
+            transform: translateY(-100px) scale(0.8);
+            opacity: 0; pointer-events: none;
+        }
+
+        .game-footer { width: 100%; text-align: center; font-size: 18px; color: #8b0000; font-weight: bold; }
+
+        .end-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #d6cbbf;
+            z-index: 3500;
+            display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .end-screen.active { display: flex; }
+
+        .end-top-bar {
+            position: absolute; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; padding: 20px;
+        }
+        .end-icon-btn { font-size: 40px; cursor: pointer; color: #8b0000; }
+
+        .end-title-box {
+            width: 60%; max-width: 600px; height: 150px;
+            background: #fdf5e6; border: 6px solid #8b0000; border-radius: 5px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 60px; font-weight: 900; color: #8b0000;
+            letter-spacing: 5px;
+        }
+
+        .reward-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #d6cbbf;
+            z-index: 3600;
+            display: none; flex-direction: column;
+            align-items: center; justify-content: space-between;
+            padding: 40px;
+        }
+        .reward-screen.active { display: flex; }
+
+        .reward-title {
+            font-size: 48px; font-weight: 900; color: #8b0000; margin-top: 40px;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .reward-card-container {
+            width: 300px; height: 450px;
+            background: #fdf5e6; border: 6px solid #8b0000; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .reward-card-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reward-buttons {
+            width: 100%; max-width: 900px; display: flex; justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        .reward-btn {
+            background: #8b0000; color: #f4e4bc; padding: 15px 40px;
+            font-size: 20px; font-weight: bold; border: none; border-radius: 5px;
+            cursor: pointer; font-family: inherit; transition: transform 0.2s;
+        }
+        .reward-btn:hover { transform: scale(1.05); background: #6a0000; }
+
+        @media (max-width: 900px) {
+            .cards-grid { grid-template-columns: repeat(4, 1fr); padding: 15px; }
+            .tab-btn { font-size: 18px; }
+            .achievements-content { width: 95%; }
+            .opp-card { width: 40px; height: 60px; font-size: 18px; }
+            .opp-card.flipped { font-size: 8px; }
+            .reward-card-container { width: 200px; height: 300px; }
+            .reward-title { font-size: 32px; }
+            .reward-buttons { flex-direction: column; gap: 20px; align-items: center; }
+            .reward-btn { width: 80%; }
+            .main-logo { font-size: 24px; top: 15px; }
+        }
+        @media (max-width: 500px) {
+            .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .level-grid { grid-template-columns: repeat(3, 1fr); }
+            .setting-row { flex-direction: column; align-items: flex-start; }
+            .setting-label { width: 100%; margin-bottom: 10px; }
+            input[type=range] { width: 100%; }
+            .lang-select { width: 100%; }
+            .auth-content { width: 90%; padding: 20px; }
+            .auth-socials { flex-direction: column; gap: 10px; }
+            .social-btn { width: 100%; justify-content: center; }
+            .question-box { font-size: 20px; height: 100px; }
+            .answers-container { flex-wrap: wrap; }
+            .answer-card { width: 45%; height: 150px; font-size: 16px; }
+            .game-top-bar .timer-display { font-size: 24px; }
+            .timer-hint { font-size: 12px; }
+            .opponent-cards-container { gap: 5px; }
+            .opp-card { width: 30px; height: 45px; font-size: 12px; }
+            .opp-card.flipped { font-size: 6px; }
+            .end-title-box { font-size: 36px; height: 100px; width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-container">
+        <div class="main-logo">ANATO<span>-myTeacher</span></div>
+
+        <button class="menu-btn" id="atlas-btn">Атлас</button>
+        <button class="menu-btn play" id="play-btn">Играть</button>
+        <button class="menu-btn" id="collection-btn">Коллекция карт</button>
+        <button class="menu-btn" id="achievements-btn">Прогресс и достижения</button>
+        <button class="menu-btn" id="settings-btn">Настройки</button>
+        <div class="profile-icon" id="profile-btn" title="Профиль"></div>
+    </div>
+
+    <div class="modal-overlay" id="systems-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('systems-modal')">&times;</button>
+            <div class="modal-title">Выберите систему</div>
+            <button class="modal-btn" onclick="openModal('bone-system-modal')">Костная система</button>
+            <button class="modal-btn" onclick="alert('Раздел в разработке')">Связочный аппарат</button>
+            <button class="modal-btn" onclick="alert('Раздел в разработке')">Мышечный аппарат</button>
+            <button class="modal-btn" onclick="alert('Раздел в разработке')">Система внутренних органов</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bone-system-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('bone-system-modal')">&times;</button>
+            <div class="modal-title">Костная система</div>
+            <button class="modal-btn" onclick="openLevels('Шейный отдел', 'cervical')">Шейный отдел</button>
+            <button class="modal-btn" onclick="openLevels('Грудной отдел', 'thoracic')">Грудной отдел</button>
+            <button class="modal-btn" onclick="openLevels('Поясничный отдел', 'lumbar')">Поясничный отдел</button>
+            <button class="modal-btn" onclick="openLevels('Крестцовый отдел', 'sacral')">Крестцовый отдел</button>
+            <button class="modal-btn" onclick="openLevels('Хвостовой отдел', 'caudal')">Хвостовой отдел</button>
+            <button class="back-btn" onclick="closeModal('bone-system-modal'); openModal('systems-modal')">Назад</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="levels-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('levels-modal')">&times;</button>
+            <div class="modal-title" id="levels-title">Название отдела</div>
+            <div class="level-grid" id="levels-grid"></div>
+            <button class="back-btn" onclick="closeModal('levels-modal'); openModal('bone-system-modal')">Назад к отделам</button>
+        </div>
+    </div>
+
+    <div class="start-level-modal" id="start-level-modal">
+        <div class="start-level-content">
+            <div class="start-level-title" id="start-level-title">Скелетная система собак<br>УРОВЕНЬ 1</div>
+            <button class="start-btn" onclick="showSearch('player')">Поиск игрока</button>
+            <button class="start-btn" onclick="showSearch('friends')">Пригласить друзей</button>
+            <button class="back-btn" style="margin-top: 15px; width: 90%;" onclick="closeModal('start-level-modal'); openModal('levels-modal')">Назад</button>
+        </div>
+    </div>
+
+    <div class="search-modal" id="search-modal">
+        <div class="search-content">
+            <button class="close-btn" onclick="closeModal('search-modal')">&times;</button>
+            
+            <div id="search-player-box" style="width: 100%; text-align: center; display: none;">
+                <h3 style="margin-bottom: 15px; color: #3a2e22;">Поиск игрока...</h3>
+                <img src="поиск игрока.jpg" alt="Поиск" class="search-image">
+                <p style="margin-top: 10px; font-weight: bold; color: #5a4b3a;">Ожидание соперника...</p>
+            </div>
+
+            <div id="friends-list-box" style="width: 100%; display: none;">
+                <h3 style="margin-bottom: 15px; color: #3a2e22; text-align: center;">Список друзей</h3>
+                <div class="friend-list">
+                    <div class="friend-item" onclick="openGameStart('Света')"><span>• Света</span><span class="friend-status">Не в сети</span></div>
+                    <div class="friend-item" onclick="openGameStart('КатяСий')"><span>• КатяСий</span><span class="friend-status online">В сети</span></div>
+                    <div class="friend-item" onclick="openGameStart('Звездочка')"><span>• Звездочка</span><span class="friend-status online">В сети</span></div>
+                    <div class="friend-item" onclick="openGameStart('Ксюша')"><span>• Ксюша</span><span class="friend-status">Не в сети</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-start-modal" id="game-start-modal">
+        <div class="game-start-content">
+            <button class="close-btn" onclick="closeModal('game-start-modal'); openModal('search-modal'); showSearch('friends')">&times;</button>
+            <div class="game-start-title">Вызов брошен!</div>
+            <div class="game-start-subtitle" id="game-start-opponent">Игрок: Имя</div>
+            <button class="start-btn" onclick="startGame()">Начать бой</button>
+            <button class="back-btn" style="margin-top: 15px; width: 90%;" onclick="closeModal('game-start-modal'); openModal('search-modal'); showSearch('friends')">Отмена</button>
+        </div>
+    </div>
+
+    <div class="settings-modal" id="settings-modal">
+        <div class="settings-content">
+            <div class="settings-header">Настройки</div>
+            
+            <div class="setting-row">
+                <div class="setting-label">Музыка</div>
+                <input type="range" id="music-volume" min="1" max="100" value="50" oninput="document.getElementById('vol-display').innerText = this.value">
+                <span id="vol-display" style="width: 40px; text-align: right; font-weight: bold; color: #3a2e22;">50</span>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label">Звуки</div>
+                <button class="toggle-btn" id="sound-toggle" onclick="toggleSound(this)">Вкл</button>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-label">Язык</div>
+                <select class="lang-select" id="lang-select">
+                    <option value="ru">Русский</option>
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="de">German</option>
+                    <option value="zh">Chinese</option>
+                </select>
+            </div>
+
+            <button class="settings-close-btn" onclick="closeModal('settings-modal')">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="collection-modal" id="collection-modal">
+        <div class="collection-content">
+            <button class="close-btn" onclick="closeModal('collection-modal')" style="color: #4a3320; font-size: 40px; top: 0px; right: 10px;">&times;</button>
+            
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab('all')">Все карты</button>
+                <button class="tab-btn" onclick="switchTab('received')">Полученные</button>
+            </div>
+
+            <div class="tab-content active" id="tab-all">
+                <div class="cards-grid" id="all-cards-grid">
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-received">
+                <div class="cards-grid" id="received-cards-grid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-viewer" id="image-viewer">
+        <div class="close-viewer" onclick="closeViewer()">&times;</div>
+        <img id="viewer-img" src="" alt="Увеличенная картинка">
+    </div>
+
+    <div class="achievements-modal" id="achievements-modal">
+        <div class="achievements-content">
+            <button class="close-btn" onclick="closeModal('achievements-modal')" style="color: #88949e; z-index: 20;">&times;</button>
+            
+            <div class="ach-header">ДОСТИЖЕНИЯ</div>
+            
+            <div class="ach-progress-box">
+                <div class="ach-progress-text">Вы получили 0 из 69 (0%)</div>
+                <div class="ach-progress-bar-bg">
+                    <div class="ach-progress-bar-fill"></div> 
+                </div>
+            </div>
+
+            <div class="ach-current">
+                <div class="ach-icon-large">🦴</div>
+                <div class="ach-info">
+                    <h3>Основы остеологии</h3>
+                    <p>Вы прошли шейный отдел. Теперь вы знаете, на чем держится голова!</p>
+                </div>
+            </div>
+
+            <div class="ach-row">
+                <button class="ach-more-btn">+0</button>
+            </div>
+
+            <div class="ach-divider"></div>
+            <div class="ach-subheader">Неполученные достижения</div>
+
+            <div class="ach-row" style="padding-bottom: 20px;">
+                <div class="ach-icon-small locked">🗺️</div>
+                <div class="ach-icon-small locked">💥</div>
+                <div class="ach-icon-small locked">🚫</div>
+                <div class="ach-icon-small locked">🥊</div>
+                <div class="ach-icon-small locked">😎</div>
+                <div class="ach-icon-small locked" style="background: #fff; color: #000;">50</div>
+                <div class="ach-icon-small locked">👤</div>
+                <button class="ach-more-btn">+69</button> 
+            </div>
+
+            <div class="ach-footer">
+                <button class="ach-footer-btn">⚙️</button>
+                <div class="ach-footer-text">Мои достижения</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-content">
+            <button class="auth-close" onclick="closeModal('auth-modal')">&times;</button>
+            
+            <div class="auth-logo">ANATO<span>-my Teacher</span></div>
+
+            <input type="text" class="auth-input" placeholder="Введите e-mail/Имя пользователя">
+            <input type="password" class="auth-input" placeholder="Введите пароль">
+            
+            <div class="auth-links">
+                <a href="#">Регистрация</a>
+                <a href="#">Забыли пароль?</a>
+            </div>
+            
+            <button class="auth-submit" onclick="alert('Вход выполнен!')">Вход</button>
+            
+            <div class="auth-divider"><span>Войти с помощью</span></div>
+            
+            <div class="auth-socials">
+                <button class="social-btn" onclick="alert('Вход через Яндекс.Почту')">
+                    <span class="icon-yandex">Я</span> Яндекс
+                </button>
+                <button class="social-btn" onclick="alert('Вход через VK')">
+                    <span class="icon-vk">VK</span> VK
+                </button>
+                <button class="social-btn" onclick="alert('Вход через Telegram')">
+                    <span class="icon-tg">TG</span> Telegram
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- АТЛАС: Теперь используем div-блоки вместо area -->
+    <div class="modal-overlay" id="atlas-modal">
+        <div class="modal-content atlas-modal-content">
+            <button class="close-btn" id="close-atlas">&times;</button>
+            <div class="image-map-container">
+                <img src="NewCanvas5.jpg" alt="Скелетная система собаки">
+                
+                <!-- Кликабельные зоны (прозрачные блоки) -->
+                <div class="clickable-area area-atlas" onclick="showInfo('Атлант', 'Первый шейный позвонок. Соединяет череп с позвоночником, обеспечивает движение головы.', 'атлант 1.jpg')"></div>
+                <div class="clickable-area area-epistropheus" onclick="showInfo('Эпистрофей', 'Второй шейный позвонок (Axis). Служит стержнем, вокруг которого вращается голова вместе с первым шейным позвонком (атлантом).', 'эпистрофей 1.jpg', 'эпистрофей 2.jpg')"></div>
+                <div class="clickable-area area-typical" onclick="showInfo('Строение основных шейных позвонков', 'Общее строение типичных шейных позвонков.', 'типичный шейный позвонок.jpg')"></div>
+                <div class="clickable-area area-thoracic" onclick="showInfo('Грудные позвонки', 'Позвонки грудного отдела, к которым прикрепляются ребра.', 'грудной позвонок1.jpg')"></div>
+                <div class="clickable-area area-transition" onclick="showInfo('Переход грудных позвонков', 'Область диафрагмы и перехода отделов позвоночника.')"></div>
+                
+                <div class="clickable-area area-sacral" onclick="showInfo('Крестцовые позвонки', 'Крестец. Состоит из сросшихся позвонков, образует таз.', 'крестцовый позвонок.jpg')"></div>
+                <div class="clickable-area area-lumbar" onclick="showInfo('Поясничные позвонки', 'Самые массивные позвонки, несут наибольшую нагрузку.', 'поясничный позвонок.jpg')"></div>
+                <div class="clickable-area area-caudal" onclick="showInfo('Хвостовые позвонки', 'Позвонки хвостового отдела.', 'хвостовой позвонок.jpg')"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-modal" id="info-modal">
+        <h3 id="info-title">Название</h3>
+        <img id="info-image" class="info-image" src="" alt="Анатомическая схема">
+        <button id="flip-btn" class="flip-btn" onclick="toggleImage()">Следующая схема ➡</button>
+        <p id="info-text">Описание...</p>
+        <button class="close-info-btn" onclick="closeInfo()">Понятно</button>
+    </div>
+
+    <div class="game-screen" id="game-screen">
+        <div class="game-top-bar" style="position: relative; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px;">
+            <div class="game-icon-btn" onclick="exitGame()">🏠</div>
+            
+            <div class="timer-container">
+                <div class="timer-display" id="game-timer">0:15</div>
+                <div class="timer-hint" id="timer-hint">Ознакомьтесь со своими картами</div>
+            </div>
+            
+            <div class="game-icon-btn" onclick="openModal('settings-modal')">⚙️</div>
+        </div>
+
+        <div class="player-avatar-container opponent-avatar">
+            <div class="avatar-circle">
+                <div class="score-badge" id="opponent-score">0</div>
+            </div>
+            <div class="avatar-name" id="opponent-name-display">КатяСий</div>
+        </div>
+
+        <div class="opponent-cards-container" id="opponent-cards">
+        </div>
+
+        <div class="question-box" id="question-text">ВОПРОС</div>
+
+        <div class="answers-container" id="answers-container">
+        </div>
+
+        <div class="player-avatar-container player-avatar">
+            <div class="avatar-circle">
+                <div class="score-badge" id="player-score">0</div>
+            </div>
+            <div class="avatar-name">Вы</div>
+        </div>
+
+        <div class="round-display" id="round-counter">1/10</div>
+    </div>
+
+    <div class="end-screen" id="end-screen">
+        <div class="end-top-bar">
+            <div class="end-icon-btn" onclick="returnToMainMenu()">≡</div>
+            <div class="end-icon-btn" onclick="openModal('settings-modal')">⚙️</div>
+        </div>
+        <div class="end-title-box" id="end-title">ПОБЕДА</div>
+    </div>
+
+    <div class="reward-screen" id="reward-screen">
+        <div class="reward-title">ВЫ ПОЛУЧАЕТЕ КАРТОЧКУ</div>
+        
+        <div class="reward-card-container">
+            <img id="reward-card-image" src="" alt="Ваша награда">
+        </div>
+
+        <div class="reward-buttons">
+            <button class="reward-btn" onclick="openCollectionFromReward()">Коллекция карт</button>
+            <button class="reward-btn" onclick="returnToMainMenu()">Главное меню</button>
+        </div>
+    </div>
+
+    <script>
+        // --- УПРАВЛЕНИЕ ОКНАМИ ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        document.getElementById('play-btn').addEventListener('click', () => openModal('systems-modal'));
+        document.getElementById('settings-btn').addEventListener('click', () => openModal('settings-modal'));
+        document.getElementById('collection-btn').addEventListener('click', () => openModal('collection-modal'));
+        document.getElementById('achievements-btn').addEventListener('click', () => openModal('achievements-modal'));
+        document.getElementById('profile-btn').addEventListener('click', () => openModal('auth-modal'));
+
+        // --- ЛОГИКА НАСТРОЕК ---
+        function toggleSound(btn) {
+            if (btn.classList.contains('off')) {
+                btn.classList.remove('off');
+                btn.innerText = 'Вкл';
+            } else {
+                btn.classList.add('off');
+                btn.innerText = 'Выкл';
+            }
+        }
+
+        // --- ЛОГИКА КОЛЛЕКЦИИ КАРТ ---
+        const cardImages = [
+            'картинка1.jpg', 'картинка2.jpg', 'картинка3.jpg', 
+            'картинка4.jpg', 'картинка5.jpg', 'картинка6.jpg', 'картинка7.jpg'
+        ];
+
+        let userCards = []; 
+
+        function initCollection() {
+            const allGrid = document.getElementById('all-cards-grid');
+            allGrid.innerHTML = ''; 
+
+            cardImages.forEach((imgSrc, index) => {
+                const slot = document.createElement('div');
+                slot.className = 'card-slot';
+                slot.innerHTML = `<img src="${imgSrc}" alt="Карта ${index + 1}">`;
+                slot.onclick = () => openViewer(imgSrc);
+                allGrid.appendChild(slot);
+            });
+            renderReceivedCards();
+        }
+
+        function renderReceivedCards() {
+            const receivedGrid = document.getElementById('received-cards-grid');
+            receivedGrid.innerHTML = ''; 
+
+            if (userCards.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.style.gridColumn = '1 / -1';
+                emptyMsg.style.textAlign = 'center';
+                emptyMsg.style.padding = '50px';
+                emptyMsg.style.color = '#a8957a';
+                emptyMsg.innerText = 'У вас пока нет карточек. Побеждайте в битвах, чтобы получить их!';
+                receivedGrid.appendChild(emptyMsg);
+            } else {
+                userCards.forEach((imgSrc) => {
+                    const slot = document.createElement('div');
+                    slot.className = 'card-slot';
+                    slot.innerHTML = `<img src="${imgSrc}" alt="Полученная карта">`;
+                    slot.onclick = () => openViewer(imgSrc);
+                    receivedGrid.appendChild(slot);
+                });
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabName === 'all') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('tab-all').classList.add('active');
+            } else if (tabName === 'received') {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('tab-received').classList.add('active');
+            }
+        }
+
+        function openViewer(src) {
+            const viewer = document.getElementById('image-viewer');
+            const img = document.getElementById('viewer-img');
+            img.src = src;
+            viewer.classList.add('active');
+        }
+
+        function closeViewer() {
+            document.getElementById('image-viewer').classList.remove('active');
+        }
+
+        // --- ГЕНЕРАЦИЯ УРОВНЕЙ ---
+        function openLevels(sectionName, sectionId) {
+            document.getElementById('levels-title').innerText = sectionName;
+            const grid = document.getElementById('levels-grid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'level-btn';
+                btn.innerText = i;
+                
+                if (i > 3) {
+                    btn.classList.add('locked');
+                    btn.onclick = () => alert('Уровень закрыт! Пройдите предыдущие.');
+                } else {
+                    btn.onclick = () => startLevel(sectionName, i);
+                }
+                grid.appendChild(btn);
+            }
+            closeModal('bone-system-modal');
+            openModal('levels-modal');
+        }
+
+        // --- СТАРТ УРОВНЯ ---
+        function startLevel(sectionName, levelNum) {
+            document.getElementById('start-level-title').innerHTML = `Скелетная система собак<br><br>УРОВЕНЬ ${levelNum}. ${sectionName}`;
+            openModal('start-level-modal');
+        }
+
+        // --- ПОИСК И ДРУЗЬЯ ---
+        function showSearch(type) {
+            closeModal('start-level-modal');
+            openModal('search-modal');
+
+            const playerBox = document.getElementById('search-player-box');
+            const friendsBox = document.getElementById('friends-list-box');
+
+            playerBox.style.display = 'none';
+            friendsBox.style.display = 'none';
+
+            if (type === 'player') { playerBox.style.display = 'block'; } 
+            else if (type === 'friends') { friendsBox.style.display = 'block'; }
+        }
+
+        let currentOpponentName = "КатяСий"; 
+
+        function openGameStart(friendName) {
+            closeModal('search-modal');
+            document.getElementById('game-start-opponent').innerText = `Игрок: ${friendName}`;
+            currentOpponentName = friendName; 
+            openModal('game-start-modal');
+        }
+
+        // --- ЛОГИКА АТЛАСА (ОБНОВЛЕНА) ---
+        const atlasBtn = document.getElementById('atlas-btn');
+        const atlasModal = document.getElementById('atlas-modal');
+        const closeAtlasBtn = document.getElementById('close-atlas');
+
+        atlasBtn.addEventListener('click', () => openModal('atlas-modal'));
+        closeAtlasBtn.addEventListener('click', () => closeModal('atlas-modal'));
+        atlasModal.addEventListener('click', (event) => { if (event.target === atlasModal) closeModal('atlas-modal'); });
+
+        const infoModal = document.getElementById('info-modal');
+        const infoTitle = document.getElementById('info-title');
+        const infoText = document.getElementById('info-text');
+        const infoImage = document.getElementById('info-image');
+        const flipBtn = document.getElementById('flip-btn');
+        
+        let currentImg1 = "", currentImg2 = "", showingFirstImg = true;
+
+        function showInfo(title, description, imagePath1 = null, imagePath2 = null) {
+            infoTitle.innerText = title;
+            infoText.innerText = description;
+            
+            currentImg1 = imagePath1;
+            currentImg2 = imagePath2;
+            showingFirstImg = true;
+
+            if (imagePath1) {
+                infoImage.src = imagePath1;
+                infoImage.style.display = 'block';
+                if (imagePath2) {
+                    flipBtn.style.display = 'inline-block';
+                    flipBtn.innerText = 'Следующая схема ➡';
+                } else {
+                    flipBtn.style.display = 'none';
+                }
+            } else {
+                infoImage.src = ''; 
+                infoImage.style.display = 'none';
+                flipBtn.style.display = 'none';
+            }
+            infoModal.classList.add('active');
+        }
+
+        function toggleImage() {
+            if (showingFirstImg && currentImg2) {
+                infoImage.src = currentImg2;
+                flipBtn.innerText = '⬅ Предыдущая схема';
+                showingFirstImg = false;
+            } else if (!showingFirstImg && currentImg1) {
+                infoImage.src = currentImg1;
+                flipBtn.innerText = 'Следующая схема ➡';
+                showingFirstImg = true;
+            }
+        }
+
+        function closeInfo() { infoModal.classList.remove('active'); }
+        infoModal.addEventListener('click', (event) => { if (event.target === infoModal) closeInfo(); });
+
+        // ==========================================
+        // --- ЛОГИКА ИГРЫ ---
+        // ==========================================
+
+        const questionsData = [
+            // Вопросы из первого файла (12 шт)
+            { question: "Какое количество шейных позвонков характерно для собаки (как и для большинства млекопитающих)?", answers: ["5", "7", "9", "13"], correct: 1 },
+            { question: "Какой анатомической особенностью обладает первый шейный позвонок (атлант) у собаки?", answers: ["Наличие длинного, выступающего остистого отростка", "Наличие массивного тела и межпозвоночного диска", "Отсутствие остистого отростка и наличие широких «крыльев»", "Наличие зуба (дента) для сочленения со вторым позвонком"], correct: 2 },
+            { question: "Какая структура является наиболее характерной особенностью второго шейного позвонка (эпистрофея/аксиса)?", answers: ["Зуб (dens), выступающий в канал атланта", "Полное отсутствие тела позвонка", "Наличие гемальных дуг на вентральной поверхности", "Сращение с первым грудным позвонком"], correct: 0 },
+            { question: "Какой шейный позвонок называется атлантом?", answers: ["Первый (C1)", "Второй (C2)", "Третий (C3)", "Седьмой (C7)"], correct: 0 },
+            { question: "Какая характерная особенность строения атланта собаки?", answers: ["Наличие зуба (dens)", "Отсутствие тела позвонка и наличие широких крыльев", "Наличие длинного остистого отростка", "Сращение с затылочной костью"], correct: 1 },
+            { question: "Какой шейный позвонок называется эпистрофеем (аксисом)?", answers: ["Первый (C1)", "Второй (C2)", "Шестой (C6)", "Седьмой (C7)"], correct: 1 },
+            { question: "Какая структура эпистрофея обеспечивает вращение головы вместе с атлантом?", answers: ["Крылья", "Зуб (dens)", "Гемальная дуга", "Остистый отросток"], correct: 1 },
+            { question: "Какая особенность строения типичных шейных позвонков (C3–C6) собаки является видовой?", answers: ["Наличие гемальных дуг", "Наличие реберных ямок на теле", "Раздвоенные поперечные отростки с отверстием для позвоночной артерии", "Полное отсутствие остистых отростков"], correct: 2 },
+            { question: "Какой шейный позвонок имеет наиболее длинный и выступающий остистый отросток?", answers: ["C1", "C2", "C3", "C7"], correct: 3 },
+            { question: "Какая особенность седьмого шейного позвонка (C7) отличает его от типичных шейных позвонков?", answers: ["Наличие зуба", "Наличие крыльев", "Наличие реберных ямок для сочленения с первым ребром", "Отсутствие поперечного отверстия"], correct: 2 },
+            { question: "Через какое отверстие в шейных позвонках собаки проходит позвоночная артерия?", answers: ["Межпозвоночное отверстие", "Поперечное отверстие (foramen transversarium)", "Гемальное отверстие", "Большое затылочное отверстие"], correct: 1 },
+            { question: "Какое движение в шейном отделе собаки обеспечивается главным образом атланто-осевым (C1–C2) сочленением?", answers: ["Сгибание и разгибание", "Вращение головы (ротация)", "Боковые наклоны", "Осевое сжатие"], correct: 1 },
+
+            // Вопросы из второго файла (48 шт)
+            { question: "Какое количество шейных позвонков характерно для всех млекопитающих, включая собаку?", answers: ["5", "6", "7", "9"], correct: 2 },
+            { question: "Как называется первый шейный позвонок?", answers: ["Axis", "Atlas", "Vertebra prominens", "Epistropheus"], correct: 1 },
+            { question: "Какая структура отсутствует у атланта (C1) по сравнению с типичным позвонком?", answers: ["Дужка", "Тело позвонка (Corpus vertebrae)", "Крылья", "Поперечное отверстие"], correct: 1 },
+            { question: "Как называются массивные боковые образования атланта, заменяющие поперечные отростки?", answers: ["Fovea articularis", "Ala atlantis (Крылья атланта)", "Crista ventralis", "Processus spinosus"], correct: 1 },
+            { question: "Какая структура на краниальной поверхности атланта служит для сочленения с затылочной костью?", answers: ["Dens", "Fovea articularis cranialis", "Processus accessorius", "Tuberculum ventrale"], correct: 1 },
+            { question: "Как называется второй шейный позвонок?", answers: ["Atlas", "Axis (Эпистрофей)", "Vertebra cervicalis media", "Promontorium"], correct: 1 },
+            { question: "Какая уникальная структура имеется на краниальном конце оси (C2) у собак?", answers: ["Массивный вентральный гребень", "Dens (Зубовидный отросток)", "Дополнительный суставной отросток", "Отверстие для позвоночной артерии"], correct: 1 },
+            { question: "Что расположено вместо остистого отростка на оси (C2)?", answers: ["Дорсальная дужка", "Crista axis (Гребень оси)", "Tuberculum dorsale", "Lamina ventralis"], correct: 1 },
+            { question: "Какая особенность гребня оси характерна именно для собак?", answers: ["Он полностью редуцирован", "Он раздвоен", "Он сильно выдвинут вперед и тонкий", "Он срастается с атлантом"], correct: 2 },
+            { question: "Через какое отверстие в поперечных отростках шейных позвонков проходит позвоночная артерия?", answers: ["Foramen vertebrale", "Foramen intervertebrale", "Foramen transversarium (Поперечное отверстие)", "Foramen alare"], correct: 2 },
+            { question: "Какие позвонки считаются «типичными» в шейном отделе?", answers: ["C1, C2, C7", "C3, C4, C5", "Только C7", "Все шейные позвонки"], correct: 1 },
+            { question: "Как называется головка тела типичного шейного позвонка?", answers: ["Fossa vertebrae", "Caput vertebrae", "Crista ventralis", "Processus articularis"], correct: 1 },
+            { question: "Как называется ямка на каудальной поверхности тела позвонка?", answers: ["Caput vertebrae", "Fossa vertebrae", "Fovea costalis", "Foramen transversarium"], correct: 1 },
+            { question: "Какая структура на вентральной поверхности тела шейных позвонков служит для прикрепления связок?", answers: ["Дорсальный гребень", "Вентральный гребень (Crista ventralis)", "Добавочный отросток", "Крыловая ямка"], correct: 1 },
+            { question: "Что располагается у основания поперечных отростков типичных шейных позвонков?", answers: ["Реберно-поперечное отверстие", "Поперечное отверстие (Foramen transversarium)", "Межпозвоночное отверстие", "Крыловое отверстие"], correct: 1 },
+            { question: "На какие ветви разделяется поперечный отросток типичного шейного позвонка?", answers: ["Дорсальную и вентральную", "Краниальную и каустальную (реберную)", "Медиальную и латеральную", "Переднюю и заднюю"], correct: 1 },
+            { question: "Какая особенность каудальных суставных отростков типичных шейных позвонков характерна для собак?", answers: ["Они полностью редуцированы", "На них хорошо развиты добавочные отростки", "Они сращены с телом позвонка", "Они направлены строго вентрально"], correct: 1 },
+            { question: "Куда наклонены остистые отростки типичных шейных позвонков?", answers: ["Строго вертикально", "Назад (каудально)", "Вперед (краниально)", "Латерально"], correct: 2 },
+            { question: "Какой формы краниальное межпозвоночное отверстие у собак (по сравнению с другими животными)?", answers: ["Овальное", "Щелевидное", "Круглое", "Треугольное"], correct: 2 },
+            { question: "Как в литературе описывается форма тела типичных шейных позвонков?", answers: ["Очень длинное и цилиндрическое", "Короткое с хорошо развитыми головкой и ямкой", "Полностью плоское", "Имеющее седловидную форму"], correct: 1 },
+            { question: "Какая уникальная структура имеется на шестом шейном позвонке (C6) у собак?", answers: ["Дорсальный гребень", "Вентральная пластинка (Lamina ventralis)", "Зубовидный отросток", "Крылья"], correct: 1 },
+            { question: "Что отсутствует на седьмом шейном позвонке (C7) у собак?", answers: ["Тело позвонка", "Остистый отросток", "Поперечное отверстие (Foramen transversarium)", "Дужка"], correct: 2 },
+            { question: "Какую форму имеет остистый отросток седьмого шейного позвонка у собак?", answers: ["Раздвоенную", "В виде шпиля (выражен сильно)", "Полностью редуцированную", "Наклоненную вперед"], correct: 1 },
+            { question: "Что располагается по бокам от ямки позвонка на C7?", answers: ["Крылья атланта", "Каудальные реберные ямки (Fovea costalis caudalis)", "Добавочные отростки", "Поперечные отверстия"], correct: 1 },
+            { question: "Какой позвонок имеет одинарный поперечный отросток (не раздвоенный)?", answers: ["C3", "C5", "C7", "C1"], correct: 2 },
+            { question: "У собак на C6 вентральная пластинка массивная. С чем это связано функционально?", answers: ["С защитой спинного мозга", "С увеличением площади прикрепления мышц", "С сочленением с ребром", "С прохождением артерии"], correct: 1 },
+            { question: "Отверстие позвонка (Foramen vertebrale) у C7 по сравнению с типичными позвонками:", answers: ["Значительно уже", "Более обширное", "Полностью отсутствует", "Имеет ту же форму"], correct: 1 },
+            { question: "Какой отросток на каудальных суставных отростках хорошо развит у собак, в отличие от многих других животных?", answers: ["Сосцевидный", "Добавочный (Processus accessorius)", "Поперечный", "Вентральный"], correct: 1 },
+            { question: "Как скошены головка и ямка типичного шейного позвонка у собак?", answers: ["Строго горизонтально", "Скошены (асимметричны)", "Вертикально", "Имеют сферическую форму"], correct: 1 },
+            { question: "У каких пород собак (по размеру) наблюдается более выраженная вогнутость каудальных суставных фасеток шейных позвонков?", answers: ["У мелких пород (чихуахуа)", "У крупных пород", "У всех одинаково", "Только у брахицефалов"], correct: 1 },
+            { question: "Какой формы остистый отросток C7 у собаки (в отличие от крупного рогатого скота)?", answers: ["Пластинчатый", "В виде шпиля", "Раздвоенный", "Отсутствует"], correct: 1 },
+            { question: "В каком возрасте у собак начинается изменение формы суставных фасеток с плоской на изогнутую?", answers: ["Сразу после рождения", "После 8 недель", "После 1 года", "Только у старых животных"], correct: 1 },
+            { question: "Наличие чего на C7 у крупных собак обратно коррелирует с вогнутостью каудальных фасеток?", answers: ["Добавочных отростков", "Каудальных реберных ямок", "Вентрального гребня", "Поперечных отверстий"], correct: 1 },
+            { question: "Какое функциональное разделение шейного отдела подтверждено для собак?", answers: ["На два отдела (C1-C2 и C3-C7)", "На три функциональных компартмента", "Разделения нет", "На четыре отдела"], correct: 1 },
+            { question: "Морфология каких позвонков у собак наиболее уникальна и отличается от остальных?", answers: ["C3-C4", "C6 и C7", "C1 и C2", "Все одинаковы"], correct: 1 },
+            { question: "У собак на поперечных отростках C6 вентральная ветвь образует:", answers: ["Крыло", "Вентральную пластинку", "Зуб", "Гребень"], correct: 1 },
+            { question: "Какая связка соединяет остистые отростки шейных позвонков с грудными у собак?", answers: ["Выйная связка (Ligamentum nuchae)", "Желтая связка", "Продольная связка", "Межпоперечная связка"], correct: 0 },
+            { question: "Как ориентированы краниальные суставные отростки шейных позвонков у собак?", answers: ["Вентролатерально", "Дорсомедиально", "Строго дорсально", "Строго латерально"], correct: 1 },
+            { question: "Как ориентированы каудальные суставные отростки шейных позвонков у собак?", answers: ["Дорсомедиально", "Вентролатерально", "Строго вентрально", "Строго каудально"], correct: 1 },
+            { question: "Какое сочленение у собак обеспечивает движение «да» (кивок)?", answers: ["Атлантоаксиальное", "Атлантозатылочное", "Межпозвоночные C3-C5", "C6-C7"], correct: 1 },
+            { question: "Как называется сустав между атлантом и осью у собак?", answers: ["Седловидный", "Вращательный (Pivot joint)", "Блоковидный", "Плоский"], correct: 1 },
+            { question: "Какая связка удерживает зубовидный отросток оси в ямке атланта?", answers: ["Выйная", "Поперечная связка атланта (Ligamentum transversum atlantis)", "Апикальная", "Желтая"], correct: 1 },
+            { question: "Как называется ямка на внутренней поверхности вентральной дужки атланта для зуба?", answers: ["Fovea articularis", "Fovea dentis", "Fossa alaris", "Fossa vertebrae"], correct: 1 },
+            { question: "Какое отверстие ведет с дорсальной поверхности крыла атланта в крыловую ямку?", answers: ["Foramen transversarium", "Foramen intervertebrale", "Foramen alare", "Foramen vertebrale"], correct: 2 },
+            { question: "Что проходит через foramen alare у собаки?", answers: ["Позвоночная артерия", "Спинной мозг", "Вена и нерв", "Ничего"], correct: 2 },
+            { question: "Как называется дорсальный бугорок на дужке атланта?", answers: ["Tuberculum ventrale", "Tuberculum dorsale", "Crista axis", "Processus spinosus"], correct: 1 },
+            { question: "Как называется вентральный бугорок на атланте?", answers: ["Tuberculum dorsale", "Tuberculum ventrale", "Fovea dentis", "Ala atlantis"], correct: 1 },
+            { question: "Какой отросток на C6 собаки развит сильнее, чем на типичных позвонках?", answers: ["Поперечный", "Остистый", "Суставной", "Добавочный"], correct: 1 },
+            { question: "Как называется канал, образованный совокупностью поперечных отверстий шейных позвонков?", answers: ["Canalis vertebralis", "Canalis transversarius", "Canalis sacralis", "Canalis nutricius"], correct: 1 },
+            { question: "Какая анатомическая структура у собак хорошо развита в поперечном отверстии C2 (оси)?", answers: ["Крыловая ямка", "Поперечное отверстие", "Вентральный гребень", "Зуб"], correct: 1 }
+        ];
+
+        let currentRound = 1;
+        const totalRounds = 10;
+        let playerScore = 0;
+        let opponentScore = 0;
+        let roundTimer;
+        let timeLeft = 15; 
+        let canAnswer = false;
+        let currentQuestionData = null;
+        let usedQuestions = [];
+        let correctAnswerIndex = -1;
+        let currentPhase = 'thinking';
+        let answerTimer;
+        let winningCardSrc = "";
+        let lastWinningCard = ""; 
+
+        function startGame() {
+            closeModal('game-start-modal');
+            currentRound = 1;
+            playerScore = 0;
+            opponentScore = 0;
+            usedQuestions = [];
+            
+            document.getElementById('opponent-name-display').innerText = currentOpponentName;
+            
+            document.getElementById('game-screen').classList.add('active');
+            updateScoreUI();
+            startRound();
+        }
+
+        function startRound() {
+            document.getElementById('round-counter').innerText = `${currentRound}/${totalRounds}`;
+            
+            timeLeft = 15; 
+            currentPhase = 'thinking';
+            document.getElementById('game-timer').innerText = "0:15";
+            document.getElementById('game-timer').classList.remove('urgent');
+            
+            document.getElementById('timer-hint').innerText = "Ознакомьтесь со своими картами";
+            document.getElementById('timer-hint').style.color = "#8b0000";
+            
+            canAnswer = false;
+            clearInterval(roundTimer);
+            clearTimeout(answerTimer);
+
+            let availableQuestions = questionsData.filter((_, index) => !usedQuestions.includes(index));
+            if (availableQuestions.length === 0) {
+                usedQuestions = [];
+                availableQuestions = questionsData;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            currentQuestionData = availableQuestions[randomIndex];
+            const originalIndex = questionsData.indexOf(currentQuestionData);
+            usedQuestions.push(originalIndex);
+
+            document.getElementById('question-text').innerText = currentQuestionData.question;
+            renderAnswers();
+
+            roundTimer = setInterval(() => {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                document.getElementById('game-timer').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(roundTimer);
+                    startAnswerPhase();
+                }
+            }, 1000);
+        }
+
+        function startAnswerPhase() {
+            currentPhase = 'answering';
+            timeLeft = 10; 
+            document.getElementById('game-timer').innerText = "0:10";
+            document.getElementById('game-timer').classList.add('urgent');
+            
+            document.getElementById('timer-hint').innerText = "Выберите подходящую карту";
+            document.getElementById('timer-hint').style.color = "#ff0000";
+            
+            unlockAnswers();
+
+            answerTimer = setInterval(() => {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                document.getElementById('game-timer').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(answerTimer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function renderAnswers() {
+            const playerContainer = document.getElementById('answers-container');
+            const opponentContainer = document.getElementById('opponent-cards');
+            playerContainer.innerHTML = '';
+            opponentContainer.innerHTML = '';
+            
+            let answers = [...currentQuestionData.answers];
+            let correctText = answers[currentQuestionData.correct];
+            
+            for (let i = answers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [answers[i], answers[j]] = [answers[j], answers[i]];
+            }
+
+            correctAnswerIndex = answers.indexOf(correctText);
+
+            answers.forEach((answer, index) => {
+                const card = document.createElement('div');
+                card.className = 'answer-card locked'; 
+                card.innerText = answer;
+                card.dataset.index = index;
+                card.onclick = () => selectAnswer(index);
+                playerContainer.appendChild(card);
+
+                const oppCard = document.createElement('div');
+                oppCard.className = 'opp-card';
+                oppCard.innerText = "?";
+                opponentContainer.appendChild(oppCard);
+            });
+        }
+
+        function unlockAnswers() {
+            canAnswer = true;
+            const cards = document.querySelectorAll('.answer-card');
+            cards.forEach(card => {
+                card.classList.remove('locked');
+                card.classList.add('active');
+            });
+
+            const oppCards = document.querySelectorAll('.opp-card');
+            const playerCards = document.querySelectorAll('.answer-card');
+            oppCards.forEach((oppCard, index) => {
+                oppCard.classList.add('flipped');
+                oppCard.innerText = playerCards[index].innerText;
+            });
+        }
+
+        function selectAnswer(index) {
+            if (!canAnswer) return;
+
+            canAnswer = false;
+            clearInterval(answerTimer);
+            const cards = document.querySelectorAll('.answer-card');
+            
+            const selectedCard = cards[index];
+            selectedCard.classList.add('selected');
+
+            if (index === correctAnswerIndex) {
+                playerScore++;
+                updateScoreUI();
+                if (Math.random() > 0.5) opponentScore++;
+            } else {
+                if (Math.random() > 0.5) opponentScore++;
+            }
+
+            updateScoreUI();
+            nextRound();
+        }
+
+        function handleTimeout() {
+            canAnswer = false;
+            if (Math.random() > 0.5) opponentScore++;
+            updateScoreUI();
+            
+            const cards = document.querySelectorAll('.answer-card');
+            cards.forEach(card => {
+                card.classList.remove('active');
+                card.classList.add('locked');
+            });
+
+            setTimeout(() => {
+                nextRound();
+            }, 1500);
+        }
+
+        function nextRound() {
+            currentRound++;
+            if (currentRound > totalRounds) {
+                endGame();
+            } else {
+                startRound();
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('player-score').innerText = playerScore;
+            document.getElementById('opponent-score').innerText = opponentScore;
+        }
+
+        function endGame() {
+            clearInterval(roundTimer);
+            clearTimeout(answerTimer);
+            document.getElementById('game-screen').classList.remove('active');
+
+            let isWin = playerScore >= opponentScore; 
+            
+            if (isWin) {
+                document.getElementById('end-title').innerText = "ПОБЕДА";
+                document.getElementById('end-title').style.color = "#8b0000";
+                document.getElementById('end-screen').classList.add('active');
+                
+                let randomIndex;
+                
+                if (userCards.length === 0) {
+                    randomIndex = Math.floor(Math.random() * cardImages.length);
+                } else {
+                    if (Math.random() < 0.2) { 
+                        randomIndex = Math.floor(Math.random() * cardImages.length);
+                    } else {
+                        let availableCards = cardImages.filter(img => !userCards.includes(img));
+                        if (availableCards.length === 0) {
+                            randomIndex = Math.floor(Math.random() * cardImages.length);
+                        } else {
+                            randomIndex = cardImages.indexOf(availableCards[Math.floor(Math.random() * availableCards.length)]);
+                        }
+                    }
+                }
+                
+                winningCardSrc = cardImages[randomIndex];
+                userCards.push(winningCardSrc);
+                
+                document.getElementById('reward-card-image').src = winningCardSrc;
+
+                setTimeout(() => {
+                    document.getElementById('end-screen').classList.remove('active');
+                    document.getElementById('reward-screen').classList.add('active');
+                }, 2000);
+
+            } else {
+                document.getElementById('end-title').innerText = "ПОРАЖЕНИЕ";
+                document.getElementById('end-title').style.color = "#8b0000";
+                document.getElementById('end-screen').classList.add('active');
+            }
+        }
+
+        function returnToMainMenu() {
+            document.getElementById('end-screen').classList.remove('active');
+            document.getElementById('reward-screen').classList.remove('active');
+            renderReceivedCards(); 
+            closeModal('levels-modal');
+            closeModal('bone-system-modal');
+            closeModal('systems-modal');
+        }
+
+        function openCollectionFromReward() {
+            document.getElementById('reward-screen').classList.remove('active');
+            renderReceivedCards(); 
+            openModal('collection-modal');
+            switchTab('received'); 
+        }
+
+        function exitGame() {
+            clearInterval(roundTimer);
+            clearTimeout(answerTimer);
+            document.getElementById('game-screen').classList.remove('active');
+            openModal('levels-modal');
+        }
+
+        window.onload = function() {
+            initCollection();
+        };
+    </script>
+
+</body>
+</html>

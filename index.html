@@ -14,7 +14,7 @@
             height: 100vh; width: 100vw; overflow: hidden;
             display: flex; justify-content: center; align-items: center;
             
-            background-image: url('иишная меню.jpg'); 
+            background-image: url('images/menu/menu-bg.jpg'); 
             background-size: cover; 
             background-position: center;
             background-repeat: no-repeat;
@@ -182,7 +182,7 @@
         .start-level-modal.active, .search-modal.active, .game-start-modal.active { display: flex; }
 
         .start-level-content {
-            width: 350px; background-image: url('иишная меню.jpg'); background-size: 100% 100%;
+            width: 350px; background-image: url('images/menu/menu-bg.jpg'); background-size: 100% 100%;
             border: 4px solid #3a2e22; border-radius: 10px;
             padding: 40px 20px; display: flex; flex-direction: column; align-items: center;
             box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative;
@@ -199,7 +199,7 @@
         .friend-status { font-size: 14px; color: #7b6d5a; font-style: italic; }
         .friend-status.online { color: #2e7d32; font-weight: bold; }
 
-        .game-start-content { width: 350px; background-image: url('иишная меню.jpg'); background-size: 100% 100%; border: 4px solid #3a2e22; border-radius: 10px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative; text-align: center; }
+        .game-start-content { width: 350px; background-image: url('images/menu/menu-bg.jpg'); background-size: 100% 100%; border: 4px solid #3a2e22; border-radius: 10px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.9); position: relative; text-align: center; }
         .game-start-title { font-size: 22px; color: #2b1d14; margin-bottom: 10px; font-weight: 900; text-shadow: 1px 1px 2px rgba(255,255,255,0.5); }
         .game-start-subtitle { font-size: 18px; color: #5a4b3a; margin-bottom: 40px; font-weight: bold; }
 
@@ -588,7 +588,7 @@
             
             <div id="search-player-box" style="width: 100%; text-align: center; display: none;">
                 <h3 style="margin-bottom: 15px; color: #3a2e22;">Поиск игрока...</h3>
-                <img src="поиск игрока.jpg" alt="Поиск" class="search-image">
+                <img src="images/menu/поиск игрока.jpg" alt="Поиск" class="search-image">
                 <p style="margin-top: 10px; font-weight: bold; color: #5a4b3a;">Ожидание соперника...</p>
             </div>
 
@@ -753,18 +753,18 @@
         <div class="modal-content atlas-modal-content">
             <button class="close-btn" id="close-atlas">&times;</button>
             <div class="image-map-container">
-                <img src="NewCanvas5.jpg" alt="Скелетная система собаки">
+                <img src="images/anatomy/skeleton-overview.jpg" alt="Скелетная система собаки">
                 
                 <!-- Кликабельные зоны (прозрачные блоки) -->
-                <div class="clickable-area area-atlas" onclick="showInfo('Атлант', 'Первый шейный позвонок. Соединяет череп с позвоночником, обеспечивает движение головы.', 'атлант 1.jpg')"></div>
-                <div class="clickable-area area-epistropheus" onclick="showInfo('Эпистрофей', 'Второй шейный позвонок (Axis). Служит стержнем, вокруг которого вращается голова вместе с первым шейным позвонком (атлантом).', 'эпистрофей 1.jpg', 'эпистрофей 2.jpg')"></div>
-                <div class="clickable-area area-typical" onclick="showInfo('Строение основных шейных позвонков', 'Общее строение типичных шейных позвонков.', 'типичный шейный позвонок.jpg')"></div>
-                <div class="clickable-area area-thoracic" onclick="showInfo('Грудные позвонки', 'Позвонки грудного отдела, к которым прикрепляются ребра.', 'грудной позвонок1.jpg')"></div>
+                <div class="clickable-area area-atlas" onclick="showInfo('Атлант', 'Первый шейный позвонок. Соединяет череп с позвоночником, обеспечивает движение головы.', 'images/anatomy/atlas-atlantis.jpg')"></div>
+                <div class="clickable-area area-epistropheus" onclick="showInfo('Эпистрофей', 'Второй шейный позвонок (Axis). Служит стержнем, вокруг которого вращается голова вместе с первым шейным позвонком (атлантом).', 'images/anatomy/axis-1.jpg', 'images/anatomy/axis-2.jpg')"></div>
+                <div class="clickable-area area-typical" onclick="showInfo('Строение основных шейных позвонков', 'Общее строение типичных шейных позвонков.', 'images/anatomy/cervical-typical.jpg')"></div>
+                <div class="clickable-area area-thoracic" onclick="showInfo('Грудные позвонки', 'Позвонки грудного отдела, к которым прикрепляются ребра.', 'images/anatomy/thoracic.jpg')"></div>
                 <div class="clickable-area area-transition" onclick="showInfo('Переход грудных позвонков', 'Область диафрагмы и перехода отделов позвоночника.')"></div>
-                
-                <div class="clickable-area area-sacral" onclick="showInfo('Крестцовые позвонки', 'Крестец. Состоит из сросшихся позвонков, образует таз.', 'крестцовый позвонок.jpg')"></div>
-                <div class="clickable-area area-lumbar" onclick="showInfo('Поясничные позвонки', 'Самые массивные позвонки, несут наибольшую нагрузку.', 'поясничный позвонок.jpg')"></div>
-                <div class="clickable-area area-caudal" onclick="showInfo('Хвостовые позвонки', 'Позвонки хвостового отдела.', 'хвостовой позвонок.jpg')"></div>
+
+                <div class="clickable-area area-sacral" onclick="showInfo('Крестцовые позвонки', 'Крестец. Состоит из сросшихся позвонков, образует таз.', 'images/anatomy/sacral.jpg')"></div>
+                <div class="clickable-area area-lumbar" onclick="showInfo('Поясничные позвонки', 'Самые массивные позвонки, несут наибольшую нагрузку.', 'images/anatomy/lumbar.jpg')"></div>
+                <div class="clickable-area area-caudal" onclick="showInfo('Хвостовые позвонки', 'Позвонки хвостового отдела.', 'images/anatomy/caudal.jpg')"></div>
             </div>
         </div>
     </div>
@@ -859,8 +859,8 @@
 
         // --- ЛОГИКА КОЛЛЕКЦИИ КАРТ ---
         const cardImages = [
-            'картинка1.jpg', 'картинка2.jpg', 'картинка3.jpg', 
-            'картинка4.jpg', 'картинка5.jpg', 'картинка6.jpg', 'картинка7.jpg'
+            'images/cards/card-1.jpg', 'images/cards/card-2.jpg', 'images/cards/card-3.jpg',
+            'images/cards/card-4.jpg', 'images/cards/card-5.jpg', 'images/cards/card-6.jpg', 'images/cards/card-7.jpg'
         ];
 
         let userCards = []; 
